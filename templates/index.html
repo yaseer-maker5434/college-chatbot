@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>College Enquiry Chatbot</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: linear-gradient(135deg, #2b5876, #4e4376);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.chat-container {
+    width: 420px;
+    height: 600px;
+    background: #ffffff;
+    border-radius: 15px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.chat-header {
+    background: #4e4376;
+    color: white;
+    padding: 15px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.chat-box {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+    background: #f4f6f9;
+}
+
+.message-row {
+    display: flex;
+    align-items: flex-end;
+    margin-bottom: 12px;
+}
+
+.avatar {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    margin: 0 8px;
+}
+
+.message {
+    max-width: 70%;
+    padding: 10px 14px;
+    border-radius: 18px;
+    font-size: 14px;
+}
+
+.user-message {
+    background: #4e4376;
+    color: white;
+    border-bottom-right-radius: 4px;
+}
+
+.bot-message {
+    background: #e4e6eb;
+    color: #333;
+    border-bottom-left-radius: 4px;
+}
+
+.chat-input {
+    display: flex;
+    border-top: 1px solid #ddd;
+}
+
+.chat-input input {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    font-size: 14px;
+    outline: none;
+}
+
+.chat-input button {
+    padding: 12px 18px;
+    border: none;
+    background: #4e4376;
+    color: white;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.chat-input button:hover {
+    background: #372d5b;
+}
+
+.typing {
+    font-style: italic;
+    color: #777;
+    margin-left: 50px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="chat-container">
+    <div class="chat-header">
+        🎓 College Enquiry Chatbot
+    </div>
+
+    <div id="chatBox" class="chat-box"></div>
+
+    <div class="chat-input">
+        <input type="text" id="userInput" placeholder="Type your message..." onkeypress="handleKey(event)">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<script>
+
+function addMessage(message, sender) {
+    const chatBox = document.getElementById("chatBox");
+
+    const row = document.createElement("div");
+    row.classList.add("message-row");
+
+    const avatar = document.createElement("img");
+    avatar.classList.add("avatar");
+
+    const msg = document.createElement("div");
+    msg.classList.add("message");
+
+    if (sender === "user") {
+        avatar.src = "https://i.imgur.com/7k12EPD.png";
+        msg.classList.add("user-message");
+        msg.textContent = message;
+        row.style.justifyContent = "flex-end";
+        row.appendChild(msg);
+        row.appendChild(avatar);
+    } else {
+        avatar.src = "https://i.imgur.com/4ZQZ4ZL.png";
+        msg.classList.add("bot-message");
+        msg.textContent = message;
+        row.appendChild(avatar);
+        row.appendChild(msg);
+    }
+
+    chatBox.appendChild(row);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function showTyping() {
+    const chatBox = document.getElementById("chatBox");
+    const typing = document.createElement("div");
+    typing.id = "typingIndicator";
+    typing.classList.add("typing");
+    typing.textContent = "Chatbot is typing...";
+    chatBox.appendChild(typing);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function removeTyping() {
+    const typing = document.getElementById("typingIndicator");
+    if (typing) typing.remove();
+}
+
+function sendMessage() {
+    const input = document.getElementById("userInput");
+    const message = input.value.trim();
+    if (message === "") return;
+
+    addMessage(message, "user");
+    input.value = "";
+
+    showTyping();
+
+    fetch("/get_response", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: message })
+    })
+    .then(response => response.json())
+    .then(data => {
+        removeTyping();
+        addMessage(data.response, "bot");
+    });
+}
+
+function handleKey(event) {
+    if (event.key === "Enter") {
+        sendMessage();
+    }
+}
+</script>
+
+</body>
+</html>
